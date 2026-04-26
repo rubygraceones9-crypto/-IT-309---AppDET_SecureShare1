@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Home - File Sharing{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col-lg-6">
+        <h2 class="fw-bold mb-0 text-white">File Dashboard</h2>
+        <p class="text-white-50">Manager and share your enterprise assets securely.</p>
+    </div>
+    <div class="col-lg-6 text-lg-end">
+        <a href="{% url 'upload' %}" class="btn btn-primary">
+            <i class="bi bi-cloud-upload me-2"></i>Upload New Asset
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filter Bar -->
+<div class="card mb-5 border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="GET" action="{% url 'home' %}" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control" placeholder="Search by name or description..." value="{{ query|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select border-0 bg-light rounded-3 py-2 px-3">
+                    <option value="">All Categories</option>
+                    {% for cat_code, cat_name in categories %}
+                        <option value="{{ cat_code }}" {% if request.GET.category == cat_code %}selected{% endif %}>{{ cat_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-dark w-100 rounded-3 py-2">Filter</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary w-100 rounded-3 py-2">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for file in files %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 hover-lift">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                    {{ file.get_category_display }}
+                </span>
+                <span class="text-secondary small fw-medium">{{ file.formatted_size }}</span>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-2">{{ file.title }}</h5>
+                <p class="card-text text-secondary mb-4" style="font-size: 0.9rem;">{{ file.description|truncatewords:15 }}</p>
+                
+                <div class="d-flex align-items-center mb-4 p-3 bg-white bg-opacity-10 rounded-3 border border-white border-opacity-10">
+                    <div class="flex-grow-1">
+                        <div class="small text-white-50 mb-1">Downloads</div>
+                        <div class="fw-bold text-white">{{ file.download_count }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-white-50 mb-1">Uploaded</div>
+                        <div class="fw-bold text-white" style="font-size: 0.85rem;">{{ file.upload_date|date:"d M Y" }}</div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'download' file.id %}" class="btn btn-primary d-flex align-items-center justify-content-center">
+                        Download Now
+                    </a>
+                    {% if file.uploader == user %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'share' file.id %}" class="btn btn-outline-secondary flex-grow-1">Manage</a>
+                        <a href="{% url 'delete' file.id %}" class="btn btn-outline-danger">
+                            Remove
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-secondary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 24px; height: 24px;">
+                        <span class="small fw-bold text-secondary">{{ file.uploader.username|first|upper }}</span>
+                    </div>
+                    <span class="small text-secondary">By {{ file.uploader.username }}</span>
+                    {% if file.expires_at %}
+                    <span class="ms-auto small text-danger fw-medium">Expires: {{ file.expires_at|date:"d M" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 py-5 text-center">
+        <div class="mb-4">
+            <i class="bi bi-folder2-open text-secondary opacity-25" style="font-size: 4rem;"></i>
+        </div>
+        <h4 class="text-secondary">No assets found</h4>
+        <p class="text-muted mb-4">Try adjusting your search filters or upload a new file.</p>
+        <a href="{% url 'upload' %}" class="btn btn-primary btn-lg px-5">Upload File</a>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .hover-lift {
+        transition: all 0.2s ease-out;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+    }
+    .bg-primary-subtle { background-color: #dbeafe !important; }
+    .text-primary { color: #2563eb !important; }
+    .border-primary-subtle { border-color: #bfdbfe !important; }
+</style>
+{% endblock %}
+ 

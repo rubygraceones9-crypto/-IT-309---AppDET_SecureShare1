@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - File Sharing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-5 col-md-7">
+        <div class="text-center mb-4">
+            <h2 class="fw-extrabold text-uppercase text-white letter-spacing-tight">Onboarding</h2>
+            <p class="text-white-50 small">Request administrative access to the SecureShare network.</p>
+        </div>
+        <div class="card border-0 shadow-lg">
+            <div class="card-header border-0 bg-transparent pt-4 pb-0 text-center">
+                <h4 class="fw-bold text-dark">REGISTRATION</h4>
+            </div>
+            <div class="card-body p-4 pt-2">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold">Initialize Account</button>
+                    </div>
+                </form>
+                <div class="mt-4 text-center">
+                    <p class="text-secondary small">By registering, you agree to our corporate data policies. <br> 
+                        Already a member? <a href="{% url 'login' %}" class="fw-bold text-primary">Secure Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-extrabold { 
+        font-weight: 800; 
+        text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .letter-spacing-tight { letter-spacing: -0.04em; }
+</style>
+{% endblock %} 

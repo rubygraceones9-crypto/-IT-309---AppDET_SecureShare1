@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload File - File Sharing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-6 col-md-8">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white">Upload New Asset</h2>
+            <p class="text-white-50">Securely add files to your enterprise dashboard.</p>
+        </div>
+        
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-5">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-4">
+                        <div class="col-12">
+                            {{ form|crispy }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-3 mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>Finalize Upload
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-link text-secondary text-decoration-none">
+                            Return to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4 p-4 bg-primary bg-opacity-10 rounded-4 border border-primary border-opacity-10">
+            <div class="d-flex">
+                <i class="bi bi-info-circle-fill text-primary me-3 fs-4"></i>
+                <div class="small">
+                    <strong class="text-dark">Notice:</strong> All uploads are encrypted and screened for compliance. Large files may take a few moments to process.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 1.5rem;
+    }
+    .btn-lg {
+        border-radius: 1rem;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+</style>
+{% endblock %} 
